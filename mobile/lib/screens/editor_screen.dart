@@ -32,6 +32,8 @@ class _EditorScreenState extends State<EditorScreen> {
   bool _busy = false;
   bool _useServer = false;
   Offset? _dragStartCenter;
+  // Radius at the moment a pinch gesture begins, so we scale relative to it.
+  double? _pinchStartRadius;
 
   LightingSettings get _settings => _history.current;
 
@@ -122,25 +124,34 @@ class _EditorScreenState extends State<EditorScreen> {
                 child: LayoutBuilder(
                   builder: (context, constraints) {
                     return GestureDetector(
-                      onPanStart: (details) {
+                      // onScale covers both pan (1 finger) and pinch (2 fingers).
+                      // We use it instead of onPan so both gestures work together.
+                      onScaleStart: (details) {
                         _dragStartCenter = _settings.center;
+                        _pinchStartRadius = _settings.radius;
                       },
-                      onPanUpdate: (details) {
-                        final dx = details.delta.dx / constraints.maxWidth;
-                        final dy = details.delta.dy / constraints.maxHeight;
+                      onScaleUpdate: (details) {
+                        // Pan: move spotlight with 1-finger drag.
+                        final dx = details.focalPointDelta.dx / constraints.maxWidth;
+                        final dy = details.focalPointDelta.dy / constraints.maxHeight;
+                        // Pinch: scale radius relative to its size when the gesture started.
+                        final baseRadius = _pinchStartRadius ?? _settings.radius;
+                        final newRadius = (baseRadius * details.scale).clamp(0.08, 1.0);
                         _live(
                           _settings.copyWith(
                             center: Offset(
                               (_settings.center.dx + dx).clamp(0.0, 1.0),
                               (_settings.center.dy + dy).clamp(0.0, 1.0),
                             ),
+                            radius: newRadius,
                             clearPreset: true,
                           ),
                         );
                       },
-                      onPanEnd: (_) {
+                      onScaleEnd: (_) {
                         final start = _dragStartCenter;
                         _dragStartCenter = null;
+                        _pinchStartRadius = null;
                         if (start != null) {
                           _commit(_settings);
                         }
@@ -155,7 +166,7 @@ class _EditorScreenState extends State<EditorScreen> {
                             child: Padding(
                               padding: EdgeInsets.all(10),
                               child: Text(
-                                'Drag to move the spotlight',
+                                'Drag to move  •  Pinch to resize',
                                 style: TextStyle(color: StudioTheme.cream, fontSize: 12),
                               ),
                             ),
