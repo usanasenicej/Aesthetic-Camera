@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:gal/gal.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../models/lighting_settings.dart';
@@ -31,6 +32,8 @@ class _CameraScreenState extends State<CameraScreen> {
   LightingSettings _guide = LightingSettings.warmPortrait;
   Offset? _focusMark;
   XFile? _lastShot;
+  // Tracks the guide center at the start of a drag so we can compute deltas.
+  Offset? _guideStartCenter;
 
   @override
   void initState() {
@@ -194,6 +197,17 @@ class _CameraScreenState extends State<CameraScreen> {
     );
   }
 
+  /// Open the system gallery picker and jump straight to the editor.
+  Future<void> _importFromGallery() async {
+    final file = await ImagePicker().pickImage(source: ImageSource.gallery);
+    if (file == null || !mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => EditorScreen(imagePath: file.path, initialSettings: _guide),
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _controller?.dispose();
@@ -234,7 +248,33 @@ class _CameraScreenState extends State<CameraScreen> {
                     child: CameraPreview(controller),
                   ),
                   const _Vignette(),
-                  if (_showGuide) SpotlightOverlay(settings: _guide),
+                  // Draggable spotlight guide — lets the user frame the shot
+                  // by repositioning the guide overlay before capturing.
+                  if (_showGuide)
+                    LayoutBuilder(
+                      builder: (context, guideConstraints) {
+                        return GestureDetector(
+                          behavior: HitTestBehavior.translucent,
+                          onPanStart: (_) {
+                            _guideStartCenter = _guide.center;
+                          },
+                          onPanUpdate: (details) {
+                            final dx = details.delta.dx / guideConstraints.maxWidth;
+                            final dy = details.delta.dy / guideConstraints.maxHeight;
+                            setState(() {
+                              _guide = _guide.copyWith(
+                                center: Offset(
+                                  (_guide.center.dx + dx).clamp(0.0, 1.0),
+                                  (_guide.center.dy + dy).clamp(0.0, 1.0),
+                                ),
+                              );
+                            });
+                          },
+                          onPanEnd: (_) => _guideStartCenter = null,
+                          child: SpotlightOverlay(settings: _guide),
+                        );
+                      },
+                    ),
                   if (_focusMark != null)
                     Positioned(
                       left: _focusMark!.dx - 22,
@@ -270,6 +310,11 @@ class _CameraScreenState extends State<CameraScreen> {
                                 ),
                               ),
                               const Spacer(),
+                              IconButton(
+                                tooltip: 'Import photo from gallery',
+                                onPressed: _importFromGallery,
+                                icon: const Icon(Icons.photo_library_outlined, color: StudioTheme.cream),
+                              ),
                               IconButton(
                                 tooltip: _showGuide ? 'Hide lighting guide' : 'Show lighting guide',
                                 onPressed: () => setState(() => _showGuide = !_showGuide),
