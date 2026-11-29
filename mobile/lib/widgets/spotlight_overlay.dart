@@ -19,15 +19,18 @@ class SpotlightOverlay extends StatelessWidget {
   }
 }
 
+// Shared stateless image service — ImageService has no mutable state so a
+// single static instance avoids allocating one on every repaint frame.
+final _sharedImages = ImageService();
+
 class _SpotlightPainter extends CustomPainter {
   _SpotlightPainter(this.settings);
 
   final LightingSettings settings;
-  final ImageService _images = ImageService();
 
   @override
   void paint(Canvas canvas, Size size) {
-    _images.paintPreview(canvas, size, settings);
+    _sharedImages.paintPreview(canvas, size, settings);
   }
 
   @override
