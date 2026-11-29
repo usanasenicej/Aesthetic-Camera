@@ -1,3 +1,5 @@
+/// Smartphone Virtual Lighting Studio
+/// Main entry point.
 import 'package:flutter/material.dart';
 
 import 'screens/home_screen.dart';
