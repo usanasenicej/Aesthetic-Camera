@@ -109,6 +109,10 @@ class LightingHistory {
   LightingHistory([LightingSettings? initial])
       : current = initial ?? const LightingSettings();
 
+  /// Maximum number of undo steps retained. Older steps are discarded to keep
+  /// memory usage bounded on low-RAM devices.
+  static const int _maxUndoDepth = 30;
+
   LightingSettings current;
   final List<LightingSettings> _undo = [];
   final List<LightingSettings> _redo = [];
@@ -125,6 +129,10 @@ class LightingHistory {
       return;
     }
     _undo.add(current);
+    // Trim oldest entries if we've exceeded the depth limit.
+    if (_undo.length > _maxUndoDepth) {
+      _undo.removeRange(0, _undo.length - _maxUndoDepth);
+    }
     current = next;
     _redo.clear();
   }
