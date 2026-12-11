@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from io import BytesIO
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 from app.image_processing.spotlight import apply_spotlight
 
@@ -47,9 +47,18 @@ class LightingRequest:
     softness: float
     color: tuple[int, int, int]
 
+    def __post_init__(self) -> None:
+        self.center_x = max(0.0, min(1.0, float(self.center_x)))
+        self.center_y = max(0.0, min(1.0, float(self.center_y)))
+        self.radius = max(0.05, min(1.5, float(self.radius)))
+        self.intensity = max(0.0, min(1.5, float(self.intensity)))
+        self.softness = max(0.02, min(0.98, float(self.softness)))
+        self.color = tuple(max(0, min(255, int(channel))) for channel in self.color)
+
 
 def process_lighting(image_bytes: bytes, request: LightingRequest) -> bytes:
-    with Image.open(BytesIO(image_bytes)) as image:
+    with Image.open(BytesIO(image_bytes)) as raw_image:
+        image = ImageOps.exif_transpose(raw_image)
         result = apply_spotlight(
             image,
             center_x=request.center_x,

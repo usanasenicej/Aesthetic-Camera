@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 from io import BytesIO
+import mimetypes
 from pathlib import Path
 from uuid import uuid4
 
@@ -14,6 +15,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 from app.services.lighting_service import LightingRequest, PRESETS, process_lighting
 
 MAX_IMAGE_BYTES = 15 * 1024 * 1024
+ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 UPLOAD_DIR = BASE_DIR / "uploads"
@@ -98,7 +100,8 @@ async def lighting_process(
 async def upload_photo(file: UploadFile = File(...)) -> dict[str, object]:
     image_bytes = await _read_image_bytes(file)
 
-    extension = Path(file.filename or "photo.jpg").suffix.lower() or ".jpg"
+    raw_extension = Path(file.filename or "photo.jpg").suffix.lower()
+    extension = raw_extension if raw_extension in ALLOWED_EXTENSIONS else ".jpg"
     stored_name = f"{uuid4().hex}{extension}"
     destination = UPLOAD_DIR / stored_name
 
@@ -131,7 +134,27 @@ def get_photo_file(photo_id: int) -> FileResponse:
         if not path.exists():
             raise HTTPException(status_code=404, detail="Photo file missing")
 
-        return FileResponse(path, media_type="image/jpeg", filename=photo.original_name)
+        media_type, _ = mimetypes.guess_type(path.name)
+        return FileResponse(
+            path,
+            media_type=media_type or "image/jpeg",
+            filename=photo.original_name,
+        )
+
+
+@app.delete("/photos/{photo_id}")
+def delete_photo(photo_id: int) -> dict[str, object]:
+    with Session(engine) as session:
+        photo = session.get(Photo, photo_id)
+        if photo is None:
+            raise HTTPException(status_code=404, detail="Photo not found")
+
+        path = UPLOAD_DIR / photo.filename
+        session.delete(photo)
+        session.commit()
+
+    path.unlink(missing_ok=True)
+    return {"deleted": True, "id": photo_id}
 
 
 async def _read_image_bytes(file: UploadFile) -> bytes:
