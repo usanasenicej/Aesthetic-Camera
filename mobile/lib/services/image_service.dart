@@ -64,6 +64,33 @@ class ImageService {
     );
     final radius = settings.radius * math.max(size.width, size.height);
     final midStop = (1 - settings.softness).clamp(0.08, 0.9);
+    final rect = Offset.zero & size;
+
+    if (settings.warmth.abs() > 0.005) {
+      final warmColor = settings.warmth >= 0
+          ? const Color(0xFFFFA726)
+          : const Color(0xFF42A5F5);
+      final tintPaint = Paint()
+        ..blendMode = BlendMode.softLight
+        ..color = warmColor.withValues(alpha: (settings.warmth.abs() * 0.28).clamp(0.0, 0.35));
+      canvas.drawRect(rect, tintPaint);
+    }
+
+    if (settings.ambientDim > 0.005) {
+      final dimAlpha = settings.ambientDim.clamp(0.0, 0.85);
+      final dimPaint = Paint()
+        ..blendMode = BlendMode.srcOver
+        ..shader = RadialGradient(
+          colors: [
+            Colors.transparent,
+            Colors.black.withValues(alpha: dimAlpha * 0.52),
+            Colors.black.withValues(alpha: dimAlpha),
+          ],
+          stops: [0, midStop, 1],
+        ).createShader(Rect.fromCircle(center: center, radius: radius));
+      canvas.drawRect(rect, dimPaint);
+    }
+
     final paint = Paint()
       ..blendMode = BlendMode.screen
       ..shader = RadialGradient(
@@ -74,6 +101,6 @@ class ImageService {
         ],
         stops: [0, midStop, 1],
       ).createShader(Rect.fromCircle(center: center, radius: radius));
-    canvas.drawRect(Offset.zero & size, paint);
+    canvas.drawRect(rect, paint);
   }
 }

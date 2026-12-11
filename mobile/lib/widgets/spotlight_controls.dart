@@ -65,6 +65,30 @@ class SpotlightControls extends StatelessWidget {
             onCommit(settings.copyWith(softness: value, clearPreset: true));
           },
         ),
+        LightingSlider(
+          label: 'Backdrop dim',
+          value: settings.ambientDim,
+          min: 0,
+          max: 0.85,
+          onChanged: (value) {
+            onLiveChange(settings.copyWith(ambientDim: value, clearPreset: true));
+          },
+          onChangeEnd: (value) {
+            onCommit(settings.copyWith(ambientDim: value, clearPreset: true));
+          },
+        ),
+        LightingSlider(
+          label: 'Warmth',
+          value: settings.warmth,
+          min: -1,
+          max: 1,
+          onChanged: (value) {
+            onLiveChange(settings.copyWith(warmth: value, clearPreset: true));
+          },
+          onChangeEnd: (value) {
+            onCommit(settings.copyWith(warmth: value, clearPreset: true));
+          },
+        ),
       ],
     );
   }

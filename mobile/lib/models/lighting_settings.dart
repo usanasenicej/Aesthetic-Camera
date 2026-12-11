@@ -24,6 +24,8 @@ class LightingSettings {
     this.radius = 0.45,
     this.intensity = 0.55,
     this.softness = 0.6,
+    this.ambientDim = 0.0,
+    this.warmth = 0.0,
     this.color = const Color(0xFFFFE0B2),
     this.presetName,
   });
@@ -32,6 +34,8 @@ class LightingSettings {
   final double radius;
   final double intensity;
   final double softness;
+  final double ambientDim;
+  final double warmth;
   final Color color;
   final String? presetName;
 
@@ -40,6 +44,8 @@ class LightingSettings {
     double? radius,
     double? intensity,
     double? softness,
+    double? ambientDim,
+    double? warmth,
     Color? color,
     String? presetName,
     bool clearPreset = false,
@@ -49,6 +55,8 @@ class LightingSettings {
       radius: radius ?? this.radius,
       intensity: intensity ?? this.intensity,
       softness: softness ?? this.softness,
+      ambientDim: ambientDim ?? this.ambientDim,
+      warmth: warmth ?? this.warmth,
       color: color ?? this.color,
       presetName: clearPreset ? null : (presetName ?? this.presetName),
     );
@@ -59,6 +67,8 @@ class LightingSettings {
     radius: 0.55,
     intensity: 0.58,
     softness: 0.72,
+    ambientDim: 0.18,
+    warmth: 0.12,
     color: Color(0xFFFFE0B2),
     presetName: 'Warm Portrait',
   );
@@ -68,6 +78,8 @@ class LightingSettings {
     radius: 0.7,
     intensity: 0.46,
     softness: 0.52,
+    ambientDim: 0.24,
+    warmth: -0.1,
     color: Color(0xFF448AFF),
     presetName: 'Blue Studio',
   );
@@ -77,6 +89,8 @@ class LightingSettings {
     radius: 0.32,
     intensity: 0.78,
     softness: 0.34,
+    ambientDim: 0.35,
+    warmth: 0.0,
     color: Color(0xFFFFFFFF),
     presetName: 'Product Spotlight',
   );
@@ -90,6 +104,8 @@ class LightingSettings {
         other.radius == radius &&
         other.intensity == intensity &&
         other.softness == softness &&
+        other.ambientDim == ambientDim &&
+        other.warmth == warmth &&
         other.color == color &&
         other.presetName == presetName;
   }
@@ -100,6 +116,8 @@ class LightingSettings {
         radius,
         intensity,
         softness,
+        ambientDim,
+        warmth,
         color,
         presetName,
       );

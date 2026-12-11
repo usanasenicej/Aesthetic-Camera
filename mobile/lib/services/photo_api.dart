@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
@@ -6,6 +7,37 @@ import '../config.dart';
 import '../models/lighting_settings.dart';
 
 class PhotoApi {
+  Future<bool> checkHealth() async {
+    try {
+      final response = await http
+          .get(Uri.parse('${ApiConfig.baseUrl}/health'))
+          .timeout(const Duration(seconds: 4));
+      return response.statusCode >= 200 && response.statusCode < 300;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> listPhotos() async {
+    final response = await http
+        .get(Uri.parse('${ApiConfig.baseUrl}/photos'))
+        .timeout(const Duration(seconds: 10));
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw HttpException('Could not load photos (${response.statusCode})');
+    }
+    final decoded = jsonDecode(response.body) as List<dynamic>;
+    return decoded.cast<Map<String, dynamic>>();
+  }
+
+  Future<void> deletePhoto(int id) async {
+    final response = await http
+        .delete(Uri.parse('${ApiConfig.baseUrl}/photos/$id'))
+        .timeout(const Duration(seconds: 10));
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw HttpException('Delete failed (${response.statusCode})');
+    }
+  }
+
   Future<void> upload(File photo) async {
     final request = http.MultipartRequest(
       'POST',
@@ -35,6 +67,8 @@ class PhotoApi {
       'radius': settings.radius.toString(),
       'intensity': settings.intensity.toString(),
       'softness': settings.softness.toString(),
+      'ambient_dim': settings.ambientDim.toString(),
+      'warmth': settings.warmth.toString(),
       'color_r': _byte(settings.color.r).toString(),
       'color_g': _byte(settings.color.g).toString(),
       'color_b': _byte(settings.color.b).toString(),
