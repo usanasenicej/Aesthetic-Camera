@@ -75,6 +75,8 @@ async def lighting_process(
     color_r: int = Form(255),
     color_g: int = Form(255),
     color_b: int = Form(255),
+    ambient_dim: float = Form(0.0),
+    warmth: float = Form(0.0),
 ) -> Response:
     image_bytes = await _read_image_bytes(file)
 
@@ -88,6 +90,8 @@ async def lighting_process(
                 intensity=intensity,
                 softness=softness,
                 color=(color_r, color_g, color_b),
+                ambient_dim=ambient_dim,
+                warmth=warmth,
             ),
         )
     except Exception as error:  # noqa: BLE001 - return a clean API error

@@ -15,6 +15,8 @@ PRESETS = {
         "radius": 0.55,
         "intensity": 0.58,
         "softness": 0.72,
+        "ambient_dim": 0.18,
+        "warmth": 0.12,
         "color": [255, 224, 178],
     },
     "blue_studio": {
@@ -24,6 +26,8 @@ PRESETS = {
         "radius": 0.7,
         "intensity": 0.46,
         "softness": 0.52,
+        "ambient_dim": 0.24,
+        "warmth": -0.1,
         "color": [68, 138, 255],
     },
     "product_spotlight": {
@@ -33,6 +37,8 @@ PRESETS = {
         "radius": 0.32,
         "intensity": 0.78,
         "softness": 0.34,
+        "ambient_dim": 0.35,
+        "warmth": 0.0,
         "color": [255, 255, 255],
     },
 }
@@ -46,6 +52,8 @@ class LightingRequest:
     intensity: float
     softness: float
     color: tuple[int, int, int]
+    ambient_dim: float = 0.0
+    warmth: float = 0.0
 
     def __post_init__(self) -> None:
         self.center_x = max(0.0, min(1.0, float(self.center_x)))
@@ -53,6 +61,8 @@ class LightingRequest:
         self.radius = max(0.05, min(1.5, float(self.radius)))
         self.intensity = max(0.0, min(1.5, float(self.intensity)))
         self.softness = max(0.02, min(0.98, float(self.softness)))
+        self.ambient_dim = max(0.0, min(0.85, float(self.ambient_dim)))
+        self.warmth = max(-1.0, min(1.0, float(self.warmth)))
         self.color = tuple(max(0, min(255, int(channel))) for channel in self.color)
 
 
@@ -67,6 +77,8 @@ def process_lighting(image_bytes: bytes, request: LightingRequest) -> bytes:
             intensity=request.intensity,
             softness=request.softness,
             color=request.color,
+            ambient_dim=request.ambient_dim,
+            warmth=request.warmth,
         )
         output = BytesIO()
         result.save(output, format="JPEG", quality=92, optimize=True)

@@ -3,7 +3,8 @@ from __future__ import annotations
 import numpy as np
 from PIL import Image
 
-from .image_blending import screen_blend
+from .color_adjustment import apply_warmth
+from .image_blending import apply_ambient_dim, screen_blend
 
 
 def apply_spotlight(
@@ -15,6 +16,8 @@ def apply_spotlight(
     intensity: float,
     softness: float,
     color: tuple[int, int, int],
+    ambient_dim: float = 0.0,
+    warmth: float = 0.0,
 ) -> Image.Image:
     rgb = image.convert("RGB")
     pixels = np.asarray(rgb, dtype=np.float32)
@@ -28,7 +31,9 @@ def apply_spotlight(
     falloff = np.clip((outer - distance) / (outer - inner + 1e-6), 0.0, 1.0)
     falloff = falloff**1.35
 
+    base = apply_warmth(pixels, warmth)
+    base = apply_ambient_dim(base, falloff, ambient_dim)
     light = np.array(color, dtype=np.float32) * max(0.0, min(intensity, 1.5))
     overlay = falloff[..., None] * light
-    blended = screen_blend(pixels, overlay)
+    blended = screen_blend(base, overlay)
     return Image.fromarray(np.clip(blended, 0, 255).astype(np.uint8), mode="RGB")
