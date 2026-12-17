@@ -285,6 +285,7 @@ Future cloud-based functionality could support optional synchronization, analyti
 
 Potential improvements include:
 
+<<<<<<< HEAD
 - AI-assisted subject detection and background segmentation.
 - More realistic lighting simulation and blending.
 - Additional customizable lighting presets.
@@ -293,6 +294,115 @@ Potential improvements include:
 - Cloud backup and synchronization.
 - Multi-device synchronized lighting.
 - iOS support.
+=======
+4\. \*\*Capture:\*\* Take a photograph using the camera.
+
+5\. \*\*Customize:\*\* Adjust the spotlight's color, position, size, intensity and softness.
+
+6\. \*\*Export:\*\* Save or share the enhanced photograph.
+
+
+
+\## 9. Technical Considerations
+
+
+
+The application works within the limitations of smartphone hardware.
+
+
+
+\- Flashlight brightness adjustment depends on device support.
+
+\- A software application cannot physically transform a standard white LED into an RGB light.
+
+\- Digital color effects modify the photograph rather than changing the physical light emitted by the phone.
+
+\- The quality of physical illumination varies across smartphone models.
+
+\- Digital lighting effects may not perfectly reproduce real-world reflections and shadows.
+
+
+
+These limitations make device compatibility and realistic image processing important considerations.
+
+
+
+\## 10. Future Improvements
+
+
+
+Potential future development directions include:
+
+
+
+\- AI-powered subject detection and background separation.
+
+\- More realistic lighting and blending algorithms.
+
+\- Additional customizable lighting presets.
+
+\- Improved compatibility across Android devices.
+
+\- Video lighting and real-time effects.
+
+\- Cloud backup and synchronization.
+
+\- Multi-phone synchronized lighting.
+
+\- iOS support.
+
+
+
+\## 11. Scalability and Performance
+
+
+
+The proposed architecture prioritizes on-device camera operations and image processing to reduce unnecessary server costs and network dependencies.
+
+
+
+Future cloud functionality could support analytics, crash reporting, remote configurations and optional synchronization.
+
+
+
+Performance improvements should focus on:
+
+
+
+\- Responsive editing controls.
+
+\- Efficient image processing.
+
+\- Reduced memory consumption.
+
+\- Reliable photograph exports.
+
+\- Testing across low-, mid- and high-range Android devices.
+
+
+
+\## 12. Recent Studio Updates
+
+\- **Additional Presets:** Added `Golden Hour` (`golden_hour`) and `Dramatic Rim` (`dramatic_rim`) alongside `Warm Portrait`, `Blue Studio`, and `Product Spotlight`.
+
+\- **Contrast & Vignette Controls:** Added `contrast` (`-0.5` to `0.5`) and `vignette` (`0.0` to `0.85`) adjustments across both the Flutter editor and the Python processing pipeline.
+
+\- **New Backend Endpoints:** Added `GET /lighting/presets/{preset_id}`, `GET /photos/{photo_id}`, and `GET /stats`.
+
+
+
+\## 13. Contributing
+
+
+
+Contributions, suggestions and improvements are welcome.
+>>>>>>> 20a6feb (docs: document new presets, contrast/vignette controls, and API endpoints)
+
+## Recent Studio Updates
+
+- **Additional Presets:** Added `Golden Hour` (`golden_hour`) and `Dramatic Rim` (`dramatic_rim`) alongside `Warm Portrait`, `Blue Studio`, and `Product Spotlight`.
+- **Contrast & Vignette Controls:** Added `contrast` (`-0.5` to `0.5`) and `vignette` (`0.0` to `0.85`) adjustments across both the Flutter editor and the Python processing pipeline.
+- **New Backend Endpoints:** Added `GET /lighting/presets/{preset_id}`, `GET /photos/{photo_id}`, and `GET /stats`.
 
 ## Contributing
 
