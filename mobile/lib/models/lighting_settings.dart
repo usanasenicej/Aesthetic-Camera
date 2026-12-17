@@ -26,6 +26,8 @@ class LightingSettings {
     this.softness = 0.6,
     this.ambientDim = 0.0,
     this.warmth = 0.0,
+    this.contrast = 0.0,
+    this.vignette = 0.0,
     this.color = const Color(0xFFFFE0B2),
     this.presetName,
   });
@@ -36,6 +38,8 @@ class LightingSettings {
   final double softness;
   final double ambientDim;
   final double warmth;
+  final double contrast;
+  final double vignette;
   final Color color;
   final String? presetName;
 
@@ -46,6 +50,8 @@ class LightingSettings {
     double? softness,
     double? ambientDim,
     double? warmth,
+    double? contrast,
+    double? vignette,
     Color? color,
     String? presetName,
     bool clearPreset = false,
@@ -57,6 +63,8 @@ class LightingSettings {
       softness: softness ?? this.softness,
       ambientDim: ambientDim ?? this.ambientDim,
       warmth: warmth ?? this.warmth,
+      contrast: contrast ?? this.contrast,
+      vignette: vignette ?? this.vignette,
       color: color ?? this.color,
       presetName: clearPreset ? null : (presetName ?? this.presetName),
     );
@@ -95,7 +103,39 @@ class LightingSettings {
     presetName: 'Product Spotlight',
   );
 
-  static const presets = [warmPortrait, blueStudio, productSpotlight];
+  static const goldenHour = LightingSettings(
+    center: Offset(0.38, 0.32),
+    radius: 0.68,
+    intensity: 0.64,
+    softness: 0.78,
+    ambientDim: 0.14,
+    warmth: 0.32,
+    contrast: 0.08,
+    vignette: 0.16,
+    color: Color(0xFFFFB347),
+    presetName: 'Golden Hour',
+  );
+
+  static const dramaticRim = LightingSettings(
+    center: Offset(0.72, 0.36),
+    radius: 0.42,
+    intensity: 0.82,
+    softness: 0.4,
+    ambientDim: 0.48,
+    warmth: -0.08,
+    contrast: 0.18,
+    vignette: 0.35,
+    color: Color(0xFFB388FF),
+    presetName: 'Dramatic Rim',
+  );
+
+  static const presets = [
+    warmPortrait,
+    blueStudio,
+    productSpotlight,
+    goldenHour,
+    dramaticRim,
+  ];
 
   @override
   bool operator ==(Object other) {
@@ -106,6 +146,8 @@ class LightingSettings {
         other.softness == softness &&
         other.ambientDim == ambientDim &&
         other.warmth == warmth &&
+        other.contrast == contrast &&
+        other.vignette == vignette &&
         other.color == color &&
         other.presetName == presetName;
   }
@@ -118,6 +160,8 @@ class LightingSettings {
         softness,
         ambientDim,
         warmth,
+        contrast,
+        vignette,
         color,
         presetName,
       );
