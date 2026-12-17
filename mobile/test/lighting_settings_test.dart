@@ -12,8 +12,23 @@ void main() {
   test('MVP presets match the SRS names', () {
     expect(
       LightingSettings.presets.map((preset) => preset.presetName).toList(),
-      ['Warm Portrait', 'Blue Studio', 'Product Spotlight'],
+      [
+        'Warm Portrait',
+        'Blue Studio',
+        'Product Spotlight',
+        'Golden Hour',
+        'Dramatic Rim',
+      ],
     );
+  });
+
+  test('contrast and vignette copyWith and equality work as expected', () {
+    const base = LightingSettings();
+    final updated = base.copyWith(contrast: 0.25, vignette: 0.4, clearPreset: true);
+    expect(updated.contrast, 0.25);
+    expect(updated.vignette, 0.4);
+    expect(updated.presetName, isNull);
+    expect(updated, isNot(equals(base)));
   });
 
   test('undo and redo restore lighting settings', () {
