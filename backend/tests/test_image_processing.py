@@ -6,10 +6,10 @@ import unittest
 import numpy as np
 from PIL import Image
 
-from app.image_processing.color_adjustment import apply_warmth
-from app.image_processing.image_blending import apply_ambient_dim, screen_blend
+from app.image_processing.color_adjustment import apply_contrast, apply_warmth
+from app.image_processing.image_blending import apply_ambient_dim, apply_vignette, screen_blend
 from app.image_processing.spotlight import apply_spotlight
-from app.services.lighting_service import LightingRequest, process_lighting
+from app.services.lighting_service import LightingRequest, get_preset, process_lighting
 
 
 class ImageProcessingTests(unittest.TestCase):
@@ -67,6 +67,8 @@ class ImageProcessingTests(unittest.TestCase):
             color=(-10, 300, 128),
             ambient_dim=2.0,
             warmth=-3.0,
+            contrast=2.0,
+            vignette=2.0,
         )
         self.assertEqual(req.center_x, 1.0)
         self.assertEqual(req.center_y, 0.0)
@@ -76,6 +78,26 @@ class ImageProcessingTests(unittest.TestCase):
         self.assertEqual(req.color, (0, 255, 128))
         self.assertEqual(req.ambient_dim, 0.85)
         self.assertEqual(req.warmth, -1.0)
+        self.assertEqual(req.contrast, 0.5)
+        self.assertEqual(req.vignette, 0.85)
+
+    def test_apply_contrast_and_vignette(self) -> None:
+        base = np.array([[[200.0, 200.0, 200.0], [50.0, 50.0, 50.0]]], dtype=np.float32)
+        self.assertTrue(np.array_equal(apply_contrast(base, 0.0), base))
+
+        higher = apply_contrast(base, 0.4)
+        self.assertGreater(higher[0, 0, 0], 200.0)
+        self.assertLess(higher[0, 1, 0], 50.0)
+
+        frame = np.full((21, 21, 3), 180.0, dtype=np.float32)
+        vignetted = apply_vignette(frame, 0.6)
+        self.assertAlmostEqual(float(vignetted[10, 10, 0]), 180.0, places=2)
+        self.assertLess(float(vignetted[0, 0, 0]), 120.0)
+
+    def test_get_preset_returns_expected_entries(self) -> None:
+        self.assertIsNotNone(get_preset("golden_hour"))
+        self.assertIsNotNone(get_preset("dramatic_rim"))
+        self.assertIsNone(get_preset("nonexistent_preset"))
 
     def test_process_lighting_respects_exif_orientation(self) -> None:
         raw = Image.new("RGB", (40, 20), (100, 110, 120))
