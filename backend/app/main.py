@@ -9,7 +9,7 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
 from PIL import Image
-from sqlalchemy import DateTime, Integer, String, create_engine, select
+from sqlalchemy import DateTime, Integer, String, create_engine, func, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 
 from app.services.lighting_service import LightingRequest, PRESETS, get_preset, process_lighting
@@ -57,6 +57,17 @@ app.add_middleware(
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok", "processing": "optional"}
+
+
+@app.get("/stats")
+def studio_stats() -> dict[str, object]:
+    with Session(engine) as session:
+        photo_count = session.scalar(select(func.count(Photo.id))) or 0
+    return {
+        "photo_count": int(photo_count),
+        "presets_count": len(PRESETS),
+        "max_image_bytes": MAX_IMAGE_BYTES,
+    }
 
 
 @app.get("/lighting/presets")
@@ -137,6 +148,15 @@ def list_photos() -> list[dict[str, object]]:
     with Session(engine) as session:
         photos = session.scalars(select(Photo).order_by(Photo.id.desc())).all()
         return [_photo_payload(photo) for photo in photos]
+
+
+@app.get("/photos/{photo_id}")
+def get_photo(photo_id: int) -> dict[str, object]:
+    with Session(engine) as session:
+        photo = session.get(Photo, photo_id)
+        if photo is None:
+            raise HTTPException(status_code=404, detail="Photo not found")
+        return _photo_payload(photo)
 
 
 @app.get("/photos/{photo_id}/file")
