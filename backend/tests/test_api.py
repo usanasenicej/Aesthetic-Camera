@@ -139,6 +139,23 @@ class ApiIntegrationTests(unittest.TestCase):
         self.assertIn("warm_portrait", presets)
         self.assertIn("blue_studio", presets)
         self.assertIn("product_spotlight", presets)
+        self.assertIn("golden_hour", presets)
+        self.assertIn("dramatic_rim", presets)
+
+        status, _, detail_body = asyncio.run(_call_asgi("GET", "/lighting/presets/golden_hour"))
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(detail_body)["name"], "Golden Hour")
+
+        missing_preset_status, _, _ = asyncio.run(
+            _call_asgi("GET", "/lighting/presets/unknown_preset")
+        )
+        self.assertEqual(missing_preset_status, 404)
+
+        stats_status, _, stats_body = asyncio.run(_call_asgi("GET", "/stats"))
+        self.assertEqual(stats_status, 200)
+        stats = json.loads(stats_body)
+        self.assertEqual(stats["photo_count"], 0)
+        self.assertEqual(stats["presets_count"], 5)
 
     def test_lighting_process_returns_jpeg_and_rejects_invalid_files(self) -> None:
         headers, body = _encode_multipart(
@@ -153,6 +170,8 @@ class ApiIntegrationTests(unittest.TestCase):
                 "color_b": "160",
                 "ambient_dim": "0.25",
                 "warmth": "0.15",
+                "contrast": "0.2",
+                "vignette": "0.3",
             },
             ("file", "sample.png", "image/png", _sample_png_bytes()),
         )
@@ -191,6 +210,13 @@ class ApiIntegrationTests(unittest.TestCase):
         items = json.loads(list_body)
         self.assertEqual(len(items), 1)
         self.assertEqual(items[0]["id"], photo_id)
+
+        detail_status, _, detail_body = asyncio.run(_call_asgi("GET", f"/photos/{photo_id}"))
+        self.assertEqual(detail_status, 200)
+        self.assertEqual(json.loads(detail_body)["id"], photo_id)
+
+        missing_detail_status, _, _ = asyncio.run(_call_asgi("GET", "/photos/999999"))
+        self.assertEqual(missing_detail_status, 404)
 
         status, file_headers, file_body = asyncio.run(
             _call_asgi("GET", f"/photos/{photo_id}/file")
