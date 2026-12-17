@@ -19,3 +19,18 @@ def apply_ambient_dim(
         return base
     gain = 1.0 - strength * (1.0 - falloff[..., None])
     return base * gain
+
+
+def apply_vignette(base: np.ndarray, vignette: float) -> np.ndarray:
+    """Darken frame edges radially toward corners in 0.0 to 0.85 space."""
+    strength = max(0.0, min(0.85, float(vignette)))
+    if strength < 1e-6:
+        return base
+
+    height, width = base.shape[:2]
+    ys, xs = np.ogrid[:height, :width]
+    nx = (xs - (width - 1) / 2.0) / max(1.0, width / 2.0)
+    ny = (ys - (height - 1) / 2.0) / max(1.0, height / 2.0)
+    radial = np.clip(np.sqrt(nx * nx + ny * ny) / np.sqrt(2.0), 0.0, 1.0)
+    mask = 1.0 - strength * (radial**1.8)
+    return base * mask[..., None]

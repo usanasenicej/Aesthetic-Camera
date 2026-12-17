@@ -81,6 +81,8 @@ class LightingRequest:
     color: tuple[int, int, int]
     ambient_dim: float = 0.0
     warmth: float = 0.0
+    contrast: float = 0.0
+    vignette: float = 0.0
 
     def __post_init__(self) -> None:
         self.center_x = max(0.0, min(1.0, float(self.center_x)))
@@ -90,6 +92,8 @@ class LightingRequest:
         self.softness = max(0.02, min(0.98, float(self.softness)))
         self.ambient_dim = max(0.0, min(0.85, float(self.ambient_dim)))
         self.warmth = max(-1.0, min(1.0, float(self.warmth)))
+        self.contrast = max(-0.5, min(0.5, float(self.contrast)))
+        self.vignette = max(0.0, min(0.85, float(self.vignette)))
         self.color = tuple(max(0, min(255, int(channel))) for channel in self.color)
 
 
@@ -106,6 +110,8 @@ def process_lighting(image_bytes: bytes, request: LightingRequest) -> bytes:
             color=request.color,
             ambient_dim=request.ambient_dim,
             warmth=request.warmth,
+            contrast=request.contrast,
+            vignette=request.vignette,
         )
         output = BytesIO()
         result.save(output, format="JPEG", quality=92, optimize=True)

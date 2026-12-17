@@ -32,3 +32,13 @@ def apply_warmth(pixels: np.ndarray, warmth: float) -> np.ndarray:
     adjusted[..., 1] = np.clip(adjusted[..., 1] + shift * 0.2, 0.0, 255.0)
     adjusted[..., 2] = np.clip(adjusted[..., 2] - shift, 0.0, 255.0)
     return adjusted
+
+
+def apply_contrast(pixels: np.ndarray, contrast: float) -> np.ndarray:
+    """Scale pixel contrast around mid-gray in -0.5 to 0.5 space."""
+    clamped = max(-0.5, min(0.5, float(contrast)))
+    if abs(clamped) < 1e-6:
+        return pixels
+
+    factor = 1.0 + clamped
+    return np.clip((pixels - 127.5) * factor + 127.5, 0.0, 255.0)
