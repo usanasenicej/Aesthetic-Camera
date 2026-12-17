@@ -18,6 +18,16 @@ class PhotoApi {
     }
   }
 
+  Future<Map<String, dynamic>> fetchStats() async {
+    final response = await http
+        .get(Uri.parse('${ApiConfig.baseUrl}/stats'))
+        .timeout(const Duration(seconds: 6));
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw HttpException('Could not load studio stats (${response.statusCode})');
+    }
+    return jsonDecode(response.body) as Map<String, dynamic>;
+  }
+
   Future<List<Map<String, dynamic>>> listPhotos() async {
     final response = await http
         .get(Uri.parse('${ApiConfig.baseUrl}/photos'))
@@ -69,6 +79,8 @@ class PhotoApi {
       'softness': settings.softness.toString(),
       'ambient_dim': settings.ambientDim.toString(),
       'warmth': settings.warmth.toString(),
+      'contrast': settings.contrast.toString(),
+      'vignette': settings.vignette.toString(),
       'color_r': _byte(settings.color.r).toString(),
       'color_g': _byte(settings.color.g).toString(),
       'color_b': _byte(settings.color.b).toString(),

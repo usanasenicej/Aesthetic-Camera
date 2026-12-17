@@ -102,5 +102,33 @@ class ImageService {
         stops: [0, midStop, 1],
       ).createShader(Rect.fromCircle(center: center, radius: radius));
     canvas.drawRect(rect, paint);
+
+    if (settings.contrast.abs() > 0.005) {
+      final alpha = (settings.contrast.abs() * 0.22).clamp(0.0, 0.16);
+      final contrastPaint = Paint()
+        ..blendMode = settings.contrast >= 0 ? BlendMode.overlay : BlendMode.softLight
+        ..color = (settings.contrast >= 0 ? Colors.black : Colors.white)
+            .withValues(alpha: alpha);
+      canvas.drawRect(rect, contrastPaint);
+    }
+
+    if (settings.vignette > 0.005) {
+      final vignetteAlpha = settings.vignette.clamp(0.0, 0.85);
+      final frameCenter = rect.center;
+      final frameRadius = math.sqrt(
+        size.width * size.width + size.height * size.height,
+      ) / 2.0;
+      final vignettePaint = Paint()
+        ..blendMode = BlendMode.srcOver
+        ..shader = RadialGradient(
+          colors: [
+            Colors.transparent,
+            Colors.black.withValues(alpha: vignetteAlpha * 0.35),
+            Colors.black.withValues(alpha: vignetteAlpha),
+          ],
+          stops: const [0.35, 0.72, 1.0],
+        ).createShader(Rect.fromCircle(center: frameCenter, radius: frameRadius));
+      canvas.drawRect(rect, vignettePaint);
+    }
   }
 }
