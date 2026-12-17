@@ -12,7 +12,7 @@ from PIL import Image
 from sqlalchemy import DateTime, Integer, String, create_engine, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 
-from app.services.lighting_service import LightingRequest, PRESETS, process_lighting
+from app.services.lighting_service import LightingRequest, PRESETS, get_preset, process_lighting
 
 MAX_IMAGE_BYTES = 15 * 1024 * 1024
 ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
@@ -62,6 +62,14 @@ def health() -> dict[str, str]:
 @app.get("/lighting/presets")
 def lighting_presets() -> dict[str, object]:
     return PRESETS
+
+
+@app.get("/lighting/presets/{preset_id}")
+def lighting_preset_detail(preset_id: str) -> dict[str, object]:
+    preset = get_preset(preset_id)
+    if preset is None:
+        raise HTTPException(status_code=404, detail="Preset not found")
+    return preset
 
 
 @app.post("/lighting/process")

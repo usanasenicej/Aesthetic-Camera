@@ -41,7 +41,34 @@ PRESETS = {
         "warmth": 0.0,
         "color": [255, 255, 255],
     },
+    "golden_hour": {
+        "name": "Golden Hour",
+        "center_x": 0.38,
+        "center_y": 0.32,
+        "radius": 0.68,
+        "intensity": 0.64,
+        "softness": 0.78,
+        "ambient_dim": 0.14,
+        "warmth": 0.32,
+        "color": [255, 179, 71],
+    },
+    "dramatic_rim": {
+        "name": "Dramatic Rim",
+        "center_x": 0.72,
+        "center_y": 0.36,
+        "radius": 0.42,
+        "intensity": 0.82,
+        "softness": 0.4,
+        "ambient_dim": 0.48,
+        "warmth": -0.08,
+        "color": [179, 136, 255],
+    },
 }
+
+
+def get_preset(preset_id: str) -> dict[str, object] | None:
+    """Return a studio lighting preset by its identifier, or None if missing."""
+    return PRESETS.get(preset_id)
 
 
 @dataclass
